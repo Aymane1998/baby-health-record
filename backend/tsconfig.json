@@ -5,6 +5,8 @@
     "moduleResolution": "NodeNext",
     "rootDir": "./src",
     "outDir": "./dist",
+    "types": ["node", "jest"],
+    "isolatedModules": true,
 
     "strict": true,
     "esModuleInterop": true,
