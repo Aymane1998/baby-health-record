@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import pool from "../db/index.js";
-import { removePatient, findAllPatients, findPatientById } from "../services/patients.service.js";
+import { removePatient, findAllPatients, findPatientById, findPatientDetails } from "../services/patients.service.js";
 
 export const getPatients = async (req: Request, res: Response) => {
   try {
@@ -125,6 +125,49 @@ export const deletePatient = async (req: Request, res: Response) => {
     res.status(500).json({
       message: "Error deleting patient",
       details: err instanceof Error ? err.message : "Unknown error",
+    });
+  }
+};
+
+export const getPatientDetails = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const rows = await findPatientDetails(
+      Number(req.params.id)
+    );
+
+    if (rows.length === 0) {
+      return res.status(404).json({
+        message: "Patient not found",
+      });
+    }
+
+    const patient = {
+      id: rows[0].patient_id,
+      first_name: rows[0].first_name,
+      last_name: rows[0].last_name,
+      birth_date: rows[0].birth_date,
+
+      vaccines: rows
+        .filter(row => row.vaccine_id !== null)
+        .map(row => ({
+          id: row.vaccine_id,
+          vaccine_name: row.vaccine_name,
+          vaccination_date: row.vaccination_date,
+        })),
+    };
+
+    res.status(200).json(patient);
+
+  } catch (err) {
+    res.status(500).json({
+      message: "Error fetching patient details",
+      details:
+        err instanceof Error
+          ? err.message
+          : "Unknown error",
     });
   }
 };
